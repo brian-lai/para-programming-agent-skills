@@ -40,6 +40,22 @@ A simple plan runs the execution-to-cleanup sequence once. A phased plan repeats
 
 Default workflow mode asks before merging or advancing to the next phase unless those actions are already authorized. `para-workflow --auto` authorizes those transitions for the run while retaining review and required-check gates. Existing authorization is preserved, so it should not prompt repeatedly for the same permission.
 
+## Subagent handoffs
+
+Whether you call a skill directly or through `para-workflow`, the parent agent selects the target and makes workflow decisions. When supported and permitted, it sends context-heavy work to a fresh subagent by default. Give the worker the relevant roots, exact revision or artifact, requirements, input paths and allowed writes. Start without inherited chat when the client allows it. Workers never delegate further. Only one writer works at a time.
+
+- Research, planning and summary workers inspect the relevant sources and write only their assigned research file, plan and specifications, or summary in the primary checkout.
+- An execution worker implements and tests one todo in the selected checkout. It leaves the changes uncommitted.
+- A fresh reviewer inspects the pinned plan or PR diff read-only. Assign corrections separately and review the updated target afresh.
+
+For example, the parent could send this execution request to a worker.
+
+> Read todo 2 in `/repo/context/plans/2026-12-26-export.md`. Work in `/repo/.para-worktrees/export` at `a12bc34`. An empty export must include the CSV header. Edit only `tests/test_export.py` and `src/export.py`. Show the failure with `pytest tests/test_export.py`, fix it and rerun. Leave the changes uncommitted. Report the target, changed paths, test outcomes and blockers. Omit logs and patches.
+
+The parent checks the target and actual changes against the brief report, verifies required checks and handles commits, context metadata, PRs, CI and lifecycle transitions. If work stops or a result is stale, reconcile the files and Git state before retrying.
+
+When delegation is unavailable or disallowed, perform the same narrow task inline. Self-review is advisory. Advancing without independent approval requires an explicit user override.
+
 ## Review and merge
 
 Independent review checks artifacts against requirements and evidence. A fresh reviewer may still be influenced by its input packet; no persona guarantees correctness. Record the reviewed head, distinguish user override/skip from approval, and retain required check gates. Use an expected-head merge guard so a concurrent push cannot silently substitute an unreviewed commit. A queued request is not yet a merge.

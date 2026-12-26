@@ -14,6 +14,8 @@ This repository packages the methodology as open-standard Agent Skills. The skil
 
 Skills do not select a model or effort level in frontmatter. The active agent host controls those settings, so the same skill content can run across supported providers.
 
+When the host supports subagents and permissions allow them, PARA delegates context-heavy work by default. See [subagent handoffs](docs/METHODOLOGY.md#subagent-handoffs) for an example and how the same skills work in a single session.
+
 ## How Agent Memory Works
 
 Memory lives in the project's `context/` directory, using Markdown documents and structured progress metadata:

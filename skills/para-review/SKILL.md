@@ -15,13 +15,14 @@ para-review --pr=123
 para-review --approve
 ```
 
-## Target and packet
+## Target and delegation
 
-1. Resolve the primary context and explicit/active plan or existing PR. Plan mode includes all sub-plans and records paths/content digests. PR mode verifies repository/head/base, reads the diff and relevant files/check results, and records the head SHA. If no PR exists, recommend the `para-workflow` skill to prepare it; direct review never creates one.
-2. Spawn a fresh subagent with a small packet: requirements, artifact/diff, relevant source/check evidence and prior issue ledger. Exclude author conversation when the host supports it; report capability limits. A fresh context reduces shared assumptions but does not guarantee correctness or eliminate anchoring from the ledger; never continue a previous reviewer as a new independent round.
-3. If independent review is unavailable, report it. A disclosed self-review can provide feedback but cannot satisfy the independent gate without an explicit user override. Do not fabricate a reviewer or approval.
+1. **Parent.** Resolve primary context and explicit/active plan or existing PR. Pin plan and all sub-plans by path and content digest, or verify repository/head/base and record PR head SHA. Without a PR recommend `para-workflow`. Direct review never creates one.
+2. Spawn a fresh subagent as independent reviewer each round when available and permitted, including direct calls. Send roots, pinned target, requirements, artifact and evidence paths or PR identifiers and compact issue ledger. Omit inherited chat when possible and disclose conversation limits. Never send full diffs or logs. Prior issues may bias even fresh reviewers. For independence never continue a previous reviewer or use an author or fixer.
+3. If independent review is unavailable, disclose it. A scoped inline self-review is advisory without explicit user override. Never fabricate independent approval.
+4. **Reviewer.** Verify the target. Inspect pinned plans or fetch the pinned diff, relevant source and check results yourself. Keep source, context and Git metadata read-only. Run write-requiring tests in disposable scratch. Host read-only enforcement is optional and needs no report or override. Never claim technical enforcement without evidence.
 
-Keep source, context and Git metadata read-only; run write-requiring tests in disposable scratch. This is an instruction to the reviewer. Host-enforced read-only access is optional: its absence must not block approval, downgrade a review to advisory, or require a user override. Ordinary reviews need no host-isolation capability report. Return the findings and target-bound verdict without claiming technical enforcement.
+All workers must stay within assigned permissions. No nested delegation, commits, context state updates or lifecycle actions. Return target, verdict or outcome, evidence and gaps in at most 200 words total. Prioritize blockers with source pointers. No logs or patches. If findings overflow, flag uncovered scope and withhold approval until focused follow-up covers it. Parent verifies target and evidence before accepting results. For failed, interrupted or stale work, confirm worker stopped and reconcile files, history and state before retry.
 
 ## Evidence rubric
 
@@ -30,11 +31,11 @@ For each finding provide location, trigger, violated requirement, impact and sup
 - **SHOULD FIX:** a supported improvement with concrete benefit, without a blocking violation.
 - **NIT:** an optional preference; never block for style alone.
 
-Check applicable boundaries, failure/recovery paths, scope, acceptance criteria, validation and maintainability. Plan reviews check whether an executor without the planning conversation can locate changes, follow decided behavior, validate results and recognize material mismatches; name concrete missing information. Verify implementation readiness and mergeable phases. PR reviews check actual changes against the plan and meaningful regression coverage. Command/result evidence can support RED→GREEN; commit order alone cannot prove TDD. No persona/title is evidence of review quality. Return APPROVED when no MUST FIX remains; do not invent changes to make the review appear useful.
+Check applicable boundaries, failure/recovery paths, scope, acceptance criteria, validation and maintainability. Plan reviews check whether an executor without the planning conversation can locate changes, follow decided behavior, validate results and recognize material mismatches; name concrete missing information. Verify implementation readiness and mergeable phases. PR reviews check actual changes against the plan and meaningful regression coverage. Command/result evidence can support RED→GREEN; commit order alone cannot prove TDD. No persona/title is evidence of review quality. Return APPROVED after complete review with no MUST FIX remaining. Never invent changes.
 
 ## Correction loop and convergence
 
-Present findings with stable issue IDs. Apply supported fixes, record disposition and relevant checks in the issue ledger, then spawn a fresh reviewer. Focus subsequent investigation on corrections and affected interactions, retaining original requirements and still-valid evidence. Recheck after material fixes; a changed target still needs fresh approval. Resolve unsupported findings explicitly with evidence.
+Parent presents findings with stable issue IDs. For supported fixes use separate fresh workers serially under the same handoff rules, one fix and its checks at a time. Permit edits only to assigned plan files or implementation paths in the selected checkout. If delegation is unavailable or disallowed, apply the same scoped fix inline. Parent verifies changes and checks, handles authorized commits, updates the issue ledger with disposition and evidence and requests fresh review only after verifying the updated target. For PRs coordinate any authorized push with the caller first. Focus subsequent investigation on corrections and affected interactions, retaining original requirements and still-valid evidence. Recheck after material fixes; a changed target still needs fresh approval. Resolve unsupported findings explicitly with evidence.
 
 **5-round maximum:** Escalate unresolved blockers after five rounds. If two consecutive rounds produce the same MUST FIX issues, escalate immediately with the remaining evidence and options to revise, continue, or explicitly override. Never silently skip a failed gate.
 
